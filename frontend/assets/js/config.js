@@ -1,0 +1,767 @@
+// Central UI configuration: sidebar navigation + per-module table columns,
+// form fields and filters. The generic resource page renders entirely from this.
+export const WRITE_ROLES = ['Super Admin', 'Transport Manager'];
+export const ADMIN_ROLES = ['Super Admin'];
+
+const STATUS = {
+  vehicle: ['Active', 'Under Maintenance', 'Breakdown', 'Inactive'],
+  driver: ['On Duty', 'Available', 'On Leave', 'Inactive'],
+  route: ['Active', 'Suspended', 'Inactive'],
+  generic: ['Active', 'Inactive'],
+  fee: ['Paid', 'Pending', 'Partial'],
+  trip: ['Scheduled', 'Running', 'Completed', 'Cancelled'],
+};
+
+// Sidebar groups. `key` maps to a hash route; special keys: dashboard, reports.
+export const NAV = [
+  { group: 'Overview', items: [{ key: 'dashboard', label: 'Dashboard', icon: 'layout-dashboard' }] },
+  {
+    group: 'QR Attendance & Fleet',
+    items: [
+      { key: 'scanner', label: 'Scan Attendance', icon: 'scan-line' },
+      { key: 'live-map', label: 'Live Map', icon: 'map' },
+      { key: 'scan-feed', label: 'Live Scan Feed', icon: 'activity' },
+      { key: 'qr-codes', label: 'QR Codes', icon: 'qr-code' },
+      { key: 'employees', label: 'Employees', icon: 'contact' },
+      { key: 'route-stops', label: 'Route Stops', icon: 'map-pin' },
+      { key: 'route-assignments', label: 'Rider Assignments', icon: 'user-plus' },
+      { key: 'scan-events', label: 'Attendance Log', icon: 'clipboard-list' },
+      { key: 'devices', label: 'Scanner Devices', icon: 'smartphone' },
+    ],
+  },
+  {
+    group: 'Fleet',
+    items: [
+      { key: 'vehicles', label: 'Vehicles', icon: 'bus' },
+      { key: 'drivers', label: 'Drivers', icon: 'users' },
+      { key: 'routes', label: 'Routes', icon: 'route' },
+      { key: 'stoppages', label: 'Stoppages', icon: 'map-pin' },
+    ],
+  },
+  {
+    group: 'Operations',
+    items: [
+      { key: 'trips', label: 'Trips', icon: 'navigation' },
+      { key: 'vehicle-assignments', label: 'Assignments', icon: 'link' },
+      { key: 'attendance', label: 'Attendance', icon: 'clipboard-check' },
+      { key: 'gps-logs', label: 'GPS Tracking', icon: 'satellite-dish' },
+    ],
+  },
+  {
+    group: 'Maintenance & Costs',
+    items: [
+      { key: 'maintenance', label: 'Maintenance', icon: 'wrench' },
+      { key: 'fuel', label: 'Fuel', icon: 'fuel' },
+      { key: 'expenses', label: 'Expenses', icon: 'receipt' },
+    ],
+  },
+  {
+    group: 'Compliance',
+    items: [
+      { key: 'insurance', label: 'Insurance', icon: 'shield-check' },
+      { key: 'pollution', label: 'Pollution (PUC)', icon: 'leaf' },
+      { key: 'rc-book', label: 'RC Book', icon: 'file-text' },
+      { key: 'fitness', label: 'Fitness', icon: 'badge-check' },
+      { key: 'permits', label: 'Permits', icon: 'scroll' },
+      { key: 'documents', label: 'Documents', icon: 'folder' },
+    ],
+  },
+  {
+    group: 'People & Finance',
+    items: [
+      { key: 'students', label: 'Students', icon: 'graduation-cap' },
+      { key: 'faculty', label: 'Faculty', icon: 'user-check' },
+      { key: 'transport-fees', label: 'Transport Fees', icon: 'wallet' },
+    ],
+  },
+  { group: 'Analytics', items: [{ key: 'reports', label: 'Reports', icon: 'bar-chart-3' }] },
+  {
+    group: 'System',
+    items: [
+      { key: 'notifications', label: 'Notifications', icon: 'bell' },
+      { key: 'users', label: 'Users', icon: 'user-cog', adminOnly: true },
+      { key: 'roles', label: 'Roles', icon: 'shield', adminOnly: true },
+      { key: 'settings', label: 'Settings', icon: 'settings', adminOnly: true },
+      { key: 'audit-logs', label: 'Audit Logs', icon: 'history', adminOnly: true },
+    ],
+  },
+];
+
+// column: { key, label, type? } — type in text|status|money|date|expiry|type|number
+// field: { key, label, type?, options?, required?, full?, readonly? }
+export const RESOURCES = {
+  vehicles: {
+    title: 'Vehicles', singular: 'Vehicle', icon: 'bus',
+    columns: [
+      { key: 'code', label: 'Code' },
+      { key: 'vehicleNumber', label: 'Vehicle No' },
+      { key: 'vehicleType', label: 'Type', type: 'type' },
+      { key: 'category', label: 'Category' },
+      { key: 'brand', label: 'Brand' },
+      { key: 'seatingCapacity', label: 'Seats', type: 'number' },
+      { key: 'assignedRoute', label: 'Route' },
+      { key: 'status', label: 'Status', type: 'status' },
+    ],
+    fields: [
+      { key: 'vehicleNumber', label: 'Vehicle Number', required: true },
+      { key: 'registrationNumber', label: 'Registration Number' },
+      { key: 'vehicleType', label: 'Type', type: 'select', options: STATUS.vehicle && ['LMV', 'HMV'] },
+      { key: 'category', label: 'Category', type: 'select', options: ['Bus', 'Bus Mini', 'Car', 'Truck', 'Ambulance', 'Health Care', 'Knowledge on Wheels'] },
+      { key: 'brand', label: 'Brand' },
+      { key: 'model', label: 'Model' },
+      { key: 'fuelType', label: 'Fuel Type', type: 'select', options: ['Diesel', 'Petrol', 'CNG', 'Electric'] },
+      { key: 'seatingCapacity', label: 'Seating Capacity', type: 'number' },
+      { key: 'engineNumber', label: 'Engine Number' },
+      { key: 'chassisNumber', label: 'Chassis Number' },
+      { key: 'purchaseDate', label: 'Purchase Date', type: 'date' },
+      { key: 'purchaseCost', label: 'Purchase Cost', type: 'number' },
+      { key: 'color', label: 'Colour' },
+      { key: 'status', label: 'Status', type: 'select', options: STATUS.vehicle },
+      { key: 'assignedRoute', label: 'Assigned Route' },
+      { key: 'assignedDriver', label: 'Assigned Driver' },
+      { key: 'currentLocation', label: 'Current Location' },
+      { key: 'description', label: 'Description', full: true },
+      { key: 'remarks', label: 'Remarks', type: 'textarea', full: true },
+    ],
+    filters: [
+      { key: 'vehicleType', label: 'Type', options: ['LMV', 'HMV'] },
+      { key: 'status', label: 'Status', options: STATUS.vehicle },
+      { key: 'fuelType', label: 'Fuel', options: ['Diesel', 'Petrol', 'CNG', 'Electric'] },
+    ],
+  },
+
+  drivers: {
+    title: 'Drivers & Staff', singular: 'Driver', icon: 'users',
+    columns: [
+      { key: 'employeeId', label: 'Emp ID' },
+      { key: 'name', label: 'Name' },
+      { key: 'designation', label: 'Designation' },
+      { key: 'mobile', label: 'Mobile' },
+      { key: 'licenseNumber', label: 'License' },
+      { key: 'assignedRoute', label: 'Route' },
+      { key: 'status', label: 'Status', type: 'status' },
+    ],
+    fields: [
+      { key: 'name', label: 'Full Name', required: true },
+      { key: 'employeeId', label: 'Employee ID' },
+      { key: 'designation', label: 'Designation', type: 'select', options: ['Driver', 'Helper', 'Transport In Charge', 'Technical Assistant', 'Other'] },
+      { key: 'department', label: 'Department' },
+      { key: 'mobile', label: 'Mobile' },
+      { key: 'email', label: 'Email', type: 'email' },
+      { key: 'aadhar', label: 'Aadhar' },
+      { key: 'licenseNumber', label: 'License Number' },
+      { key: 'licenseExpiry', label: 'License Expiry', type: 'date' },
+      { key: 'dob', label: 'Date of Birth', type: 'date' },
+      { key: 'dateOfJoining', label: 'Date of Joining', type: 'date' },
+      { key: 'experience', label: 'Experience (yrs)', type: 'number' },
+      { key: 'emergencyContact', label: 'Emergency Contact' },
+      { key: 'assignedVehicle', label: 'Assigned Vehicle' },
+      { key: 'assignedRoute', label: 'Assigned Route' },
+      { key: 'status', label: 'Status', type: 'select', options: STATUS.driver },
+      { key: 'address', label: 'Address', type: 'textarea', full: true },
+    ],
+    filters: [
+      { key: 'status', label: 'Status', options: STATUS.driver },
+      { key: 'designation', label: 'Designation', options: ['Driver', 'Helper', 'Transport In Charge', 'Technical Assistant'] },
+    ],
+  },
+
+  routes: {
+    title: 'Routes', singular: 'Route', icon: 'route',
+    columns: [
+      { key: 'routeNumber', label: 'Route' },
+      { key: 'routeName', label: 'Name' },
+      { key: 'source', label: 'Source' },
+      { key: 'assignedVehicle', label: 'Bus' },
+      { key: 'assignedDriver', label: 'Driver' },
+      { key: 'seatingCapacity', label: 'Seats', type: 'number' },
+      { key: 'fee', label: 'Fee', type: 'money' },
+      { key: 'stopsCount', label: 'Stops', type: 'number' },
+      { key: 'status', label: 'Status', type: 'status' },
+    ],
+    fields: [
+      { key: 'routeNumber', label: 'Route Number', required: true },
+      { key: 'routeName', label: 'Route Name' },
+      { key: 'source', label: 'Source' },
+      { key: 'destination', label: 'Destination' },
+      { key: 'distance', label: 'Distance (km)', type: 'number' },
+      { key: 'estimatedTime', label: 'Estimated Time' },
+      { key: 'assignedVehicle', label: 'Assigned Bus' },
+      { key: 'assignedDriver', label: 'Assigned Driver' },
+      { key: 'seatingCapacity', label: 'Seating Capacity', type: 'number' },
+      { key: 'fee', label: 'Annual Fee', type: 'number' },
+      { key: 'status', label: 'Status', type: 'select', options: STATUS.route },
+      { key: 'feeText', label: 'Fee Details', type: 'textarea', full: true },
+    ],
+    filters: [{ key: 'status', label: 'Status', options: STATUS.route }],
+  },
+
+  stoppages: {
+    title: 'Stoppages', singular: 'Stoppage', icon: 'map-pin',
+    columns: [
+      { key: 'routeNumber', label: 'Route' },
+      { key: 'stopNumber', label: '#', type: 'number' },
+      { key: 'stopName', label: 'Stop Name' },
+      { key: 'arrivalTime', label: 'Arrival' },
+      { key: 'departureTime', label: 'Departure' },
+      { key: 'studentsBoarding', label: 'Boarding', type: 'number' },
+    ],
+    fields: [
+      { key: 'routeNumber', label: 'Route Number', required: true },
+      { key: 'routeCode', label: 'Route Code' },
+      { key: 'stopNumber', label: 'Stop Number', type: 'number' },
+      { key: 'stopName', label: 'Stop Name', required: true },
+      { key: 'latitude', label: 'Latitude', type: 'number' },
+      { key: 'longitude', label: 'Longitude', type: 'number' },
+      { key: 'arrivalTime', label: 'Arrival Time' },
+      { key: 'departureTime', label: 'Departure Time' },
+      { key: 'studentsBoarding', label: 'Students Boarding', type: 'number' },
+      { key: 'studentsDropping', label: 'Students Dropping', type: 'number' },
+      { key: 'remarks', label: 'Remarks', full: true },
+    ],
+  },
+
+  trips: {
+    title: 'Trips', singular: 'Trip', icon: 'navigation',
+    columns: [
+      { key: 'tripDate', label: 'Date', type: 'date' },
+      { key: 'routeNumber', label: 'Route' },
+      { key: 'vehicleNumber', label: 'Bus' },
+      { key: 'driver', label: 'Driver' },
+      { key: 'shift', label: 'Shift' },
+      { key: 'studentsCount', label: 'Students', type: 'number' },
+      { key: 'status', label: 'Status', type: 'status' },
+    ],
+    fields: [
+      { key: 'tripDate', label: 'Trip Date', type: 'date', required: true },
+      { key: 'routeNumber', label: 'Route Number' },
+      { key: 'vehicleNumber', label: 'Vehicle Number' },
+      { key: 'driver', label: 'Driver' },
+      { key: 'shift', label: 'Shift', type: 'select', options: ['Morning', 'Evening'] },
+      { key: 'startTime', label: 'Start Time' },
+      { key: 'endTime', label: 'End Time' },
+      { key: 'studentsCount', label: 'Students', type: 'number' },
+      { key: 'status', label: 'Status', type: 'select', options: STATUS.trip },
+      { key: 'remarks', label: 'Remarks', type: 'textarea', full: true },
+    ],
+    filters: [
+      { key: 'status', label: 'Status', options: STATUS.trip },
+      { key: 'shift', label: 'Shift', options: ['Morning', 'Evening'] },
+    ],
+  },
+
+  'vehicle-assignments': {
+    title: 'Vehicle Assignments', singular: 'Assignment', icon: 'link',
+    columns: [
+      { key: 'vehicleNumber', label: 'Vehicle' },
+      { key: 'driver', label: 'Driver' },
+      { key: 'routeNumber', label: 'Route' },
+      { key: 'fromDate', label: 'From', type: 'date' },
+      { key: 'toDate', label: 'To', type: 'date' },
+      { key: 'status', label: 'Status', type: 'status' },
+    ],
+    fields: [
+      { key: 'vehicleNumber', label: 'Vehicle Number', required: true },
+      { key: 'driver', label: 'Driver' },
+      { key: 'routeNumber', label: 'Route Number' },
+      { key: 'fromDate', label: 'From Date', type: 'date' },
+      { key: 'toDate', label: 'To Date', type: 'date' },
+      { key: 'status', label: 'Status', type: 'select', options: STATUS.generic },
+    ],
+  },
+
+  attendance: {
+    title: 'Attendance', singular: 'Attendance', icon: 'clipboard-check',
+    columns: [
+      { key: 'date', label: 'Date', type: 'date' },
+      { key: 'routeNumber', label: 'Route' },
+      { key: 'studentName', label: 'Student' },
+      { key: 'status', label: 'Status', type: 'status' },
+      { key: 'boardedAt', label: 'Boarded At' },
+    ],
+    fields: [
+      { key: 'date', label: 'Date', type: 'date' },
+      { key: 'routeNumber', label: 'Route Number' },
+      { key: 'studentName', label: 'Student Name' },
+      { key: 'status', label: 'Status', type: 'select', options: ['Present', 'Absent'] },
+      { key: 'boardedAt', label: 'Boarded At' },
+    ],
+    filters: [{ key: 'status', label: 'Status', options: ['Present', 'Absent'] }],
+  },
+
+  'gps-logs': {
+    title: 'GPS Tracking', singular: 'GPS Log', icon: 'satellite-dish', readOnly: true,
+    columns: [
+      { key: 'vehicleNumber', label: 'Vehicle' },
+      { key: 'latitude', label: 'Latitude' },
+      { key: 'longitude', label: 'Longitude' },
+      { key: 'speed', label: 'Speed (km/h)', type: 'number' },
+      { key: 'timestamp', label: 'Time', type: 'datetime' },
+    ],
+  },
+
+  maintenance: {
+    title: 'Maintenance', singular: 'Maintenance', icon: 'wrench',
+    columns: [
+      { key: 'serviceDate', label: 'Date', type: 'date' },
+      { key: 'vehicleNumber', label: 'Vehicle' },
+      { key: 'description', label: 'Work' },
+      { key: 'workshop', label: 'Workshop' },
+      { key: 'totalCost', label: 'Cost', type: 'money' },
+      { key: 'nextService', label: 'Next Service', type: 'expiry' },
+    ],
+    fields: [
+      { key: 'vehicleNumber', label: 'Vehicle Number', required: true },
+      { key: 'serviceDate', label: 'Service Date', type: 'date' },
+      { key: 'description', label: 'Description' },
+      { key: 'workshop', label: 'Workshop' },
+      { key: 'technician', label: 'Technician' },
+      { key: 'parts', label: 'Parts Cost', type: 'number' },
+      { key: 'labour', label: 'Labour Cost', type: 'number' },
+      { key: 'totalCost', label: 'Total Cost', type: 'number' },
+      { key: 'nextService', label: 'Next Service', type: 'date' },
+      { key: 'status', label: 'Status', type: 'select', options: ['Completed', 'Pending', 'In Progress'] },
+    ],
+    filters: [{ key: 'category', label: 'Type', options: ['LMV', 'HMV'] }],
+  },
+
+  fuel: {
+    title: 'Fuel Logs', singular: 'Fuel Log', icon: 'fuel',
+    columns: [
+      { key: 'fuelDate', label: 'Date', type: 'date' },
+      { key: 'vehicleNumber', label: 'Vehicle' },
+      { key: 'quantity', label: 'Qty (L)', type: 'number' },
+      { key: 'amount', label: 'Amount', type: 'money' },
+      { key: 'mileage', label: 'Mileage', type: 'number' },
+      { key: 'fuelStation', label: 'Station' },
+    ],
+    fields: [
+      { key: 'vehicleNumber', label: 'Vehicle Number', required: true },
+      { key: 'fuelDate', label: 'Date', type: 'date' },
+      { key: 'quantity', label: 'Quantity (L)', type: 'number' },
+      { key: 'price', label: 'Unit Price', type: 'number' },
+      { key: 'amount', label: 'Amount', type: 'number' },
+      { key: 'mileage', label: 'Mileage (km/L)', type: 'number' },
+      { key: 'odometer', label: 'Odometer', type: 'number' },
+      { key: 'fuelStation', label: 'Fuel Station' },
+    ],
+  },
+
+  expenses: {
+    title: 'Expenses', singular: 'Expense', icon: 'receipt',
+    columns: [
+      { key: 'expenseDate', label: 'Date', type: 'date' },
+      { key: 'category', label: 'Category' },
+      { key: 'vehicleNumber', label: 'Vehicle' },
+      { key: 'description', label: 'Description' },
+      { key: 'amount', label: 'Amount', type: 'money' },
+      { key: 'mode', label: 'Mode' },
+    ],
+    fields: [
+      { key: 'expenseDate', label: 'Date', type: 'date' },
+      { key: 'category', label: 'Category', type: 'select', options: ['Toll', 'Salary', 'Spare Parts', 'Cleaning', 'Insurance', 'Fuel', 'Maintenance', 'Miscellaneous'] },
+      { key: 'vehicleNumber', label: 'Vehicle Number' },
+      { key: 'description', label: 'Description' },
+      { key: 'amount', label: 'Amount', type: 'number' },
+      { key: 'paidTo', label: 'Paid To' },
+      { key: 'mode', label: 'Payment Mode', type: 'select', options: ['Cash', 'UPI', 'Bank Transfer', 'Cheque'] },
+      { key: 'remarks', label: 'Remarks', type: 'textarea', full: true },
+    ],
+    filters: [{ key: 'category', label: 'Category', options: ['Toll', 'Salary', 'Spare Parts', 'Cleaning', 'Miscellaneous'] }],
+  },
+
+  insurance: {
+    title: 'Insurance', singular: 'Insurance', icon: 'shield-check',
+    columns: [
+      { key: 'vehicleNumber', label: 'Vehicle' },
+      { key: 'company', label: 'Insurer' },
+      { key: 'policyNumber', label: 'Policy No' },
+      { key: 'coverage', label: 'Coverage' },
+      { key: 'premium', label: 'Premium', type: 'money' },
+      { key: 'expiryDate', label: 'Expiry', type: 'expiry' },
+    ],
+    fields: [
+      { key: 'vehicleNumber', label: 'Vehicle Number', required: true },
+      { key: 'company', label: 'Insurer' },
+      { key: 'policyNumber', label: 'Policy Number' },
+      { key: 'coverage', label: 'Coverage', type: 'select', options: ['Comprehensive', 'Third Party'] },
+      { key: 'startDate', label: 'Start Date', type: 'date' },
+      { key: 'expiryDate', label: 'Expiry Date', type: 'date' },
+      { key: 'premium', label: 'Premium', type: 'number' },
+      { key: 'renewalStatus', label: 'Status', type: 'select', options: ['Active', 'Expired', 'Renewed'] },
+    ],
+  },
+
+  pollution: {
+    title: 'Pollution (PUC)', singular: 'PUC', icon: 'leaf',
+    columns: [
+      { key: 'vehicleNumber', label: 'Vehicle' },
+      { key: 'certificateNumber', label: 'Certificate No' },
+      { key: 'issueDate', label: 'Issued', type: 'date' },
+      { key: 'expiryDate', label: 'Expiry', type: 'expiry' },
+    ],
+    fields: [
+      { key: 'vehicleNumber', label: 'Vehicle Number', required: true },
+      { key: 'certificateNumber', label: 'Certificate Number' },
+      { key: 'issueDate', label: 'Issue Date', type: 'date' },
+      { key: 'expiryDate', label: 'Expiry Date', type: 'date' },
+    ],
+  },
+
+  'rc-book': {
+    title: 'RC Book', singular: 'RC Book', icon: 'file-text',
+    columns: [
+      { key: 'vehicleNumber', label: 'Vehicle' },
+      { key: 'registrationNumber', label: 'Registration No' },
+      { key: 'issueDate', label: 'Issued', type: 'date' },
+      { key: 'expiryDate', label: 'Expiry', type: 'expiry' },
+    ],
+    fields: [
+      { key: 'vehicleNumber', label: 'Vehicle Number', required: true },
+      { key: 'registrationNumber', label: 'Registration Number' },
+      { key: 'issueDate', label: 'Issue Date', type: 'date' },
+      { key: 'expiryDate', label: 'Expiry Date', type: 'date' },
+    ],
+  },
+
+  fitness: {
+    title: 'Fitness', singular: 'Fitness', icon: 'badge-check',
+    columns: [
+      { key: 'vehicleNumber', label: 'Vehicle' },
+      { key: 'certificateNumber', label: 'Certificate No' },
+      { key: 'issueDate', label: 'Issued', type: 'date' },
+      { key: 'expiryDate', label: 'Expiry', type: 'expiry' },
+      { key: 'status', label: 'Status', type: 'status' },
+    ],
+    fields: [
+      { key: 'vehicleNumber', label: 'Vehicle Number', required: true },
+      { key: 'certificateNumber', label: 'Certificate Number' },
+      { key: 'issueDate', label: 'Issue Date', type: 'date' },
+      { key: 'expiryDate', label: 'Expiry Date', type: 'date' },
+      { key: 'status', label: 'Status', type: 'select', options: ['Valid', 'Expired'] },
+    ],
+  },
+
+  permits: {
+    title: 'Permits', singular: 'Permit', icon: 'scroll',
+    columns: [
+      { key: 'vehicleNumber', label: 'Vehicle' },
+      { key: 'permitNumber', label: 'Permit No' },
+      { key: 'permitType', label: 'Type' },
+      { key: 'state', label: 'State' },
+      { key: 'expiryDate', label: 'Expiry', type: 'expiry' },
+    ],
+    fields: [
+      { key: 'vehicleNumber', label: 'Vehicle Number', required: true },
+      { key: 'permitNumber', label: 'Permit Number' },
+      { key: 'permitType', label: 'Type', type: 'select', options: ['State Permit', 'National Permit'] },
+      { key: 'state', label: 'State' },
+      { key: 'issueDate', label: 'Issue Date', type: 'date' },
+      { key: 'expiryDate', label: 'Expiry Date', type: 'date' },
+    ],
+  },
+
+  documents: {
+    title: 'Documents', singular: 'Document', icon: 'folder', upload: true,
+    columns: [
+      { key: 'title', label: 'Title' },
+      { key: 'category', label: 'Category' },
+      { key: 'vehicleNumber', label: 'Vehicle' },
+      { key: 'fileName', label: 'File', type: 'file' },
+      { key: 'expiryDate', label: 'Expiry', type: 'date' },
+      { key: 'uploadedBy', label: 'Uploaded By' },
+    ],
+    fields: [
+      { key: 'title', label: 'Title', required: true },
+      { key: 'category', label: 'Category', type: 'select', options: ['Insurance', 'RC Book', 'Permit', 'Pollution', 'Fitness', 'License', 'Invoice', 'Tax', 'General'] },
+      { key: 'vehicleNumber', label: 'Vehicle Number' },
+      { key: 'expiryDate', label: 'Expiry Date', type: 'date' },
+      { key: 'notes', label: 'Notes', type: 'textarea', full: true },
+    ],
+    filters: [{ key: 'category', label: 'Category', options: ['Insurance', 'RC Book', 'Permit', 'Pollution', 'Fitness', 'License', 'Invoice', 'General'] }],
+  },
+
+  students: {
+    title: 'Students', singular: 'Student', icon: 'graduation-cap',
+    columns: [
+      { key: 'rollNumber', label: 'Roll No' },
+      { key: 'name', label: 'Name' },
+      { key: 'department', label: 'Dept' },
+      { key: 'route', label: 'Route' },
+      { key: 'stopName', label: 'Stop' },
+      { key: 'feeStatus', label: 'Fee', type: 'status' },
+      { key: 'status', label: 'Status', type: 'status' },
+    ],
+    fields: [
+      { key: 'name', label: 'Name', required: true },
+      { key: 'rollNumber', label: 'Roll Number' },
+      { key: 'course', label: 'Course' },
+      { key: 'department', label: 'Department' },
+      { key: 'year', label: 'Year', type: 'select', options: ['1st Year', '2nd Year', '3rd Year', '4th Year'] },
+      { key: 'gender', label: 'Gender', type: 'select', options: ['Male', 'Female', 'Other'] },
+      { key: 'mobile', label: 'Mobile' },
+      { key: 'email', label: 'Email', type: 'email' },
+      { key: 'route', label: 'Route' },
+      { key: 'stopName', label: 'Boarding Stop' },
+      { key: 'feeStatus', label: 'Fee Status', type: 'select', options: STATUS.fee },
+      { key: 'status', label: 'Status', type: 'select', options: STATUS.generic },
+      { key: 'address', label: 'Address', type: 'textarea', full: true },
+    ],
+    filters: [
+      { key: 'feeStatus', label: 'Fee', options: STATUS.fee },
+      { key: 'status', label: 'Status', options: STATUS.generic },
+    ],
+  },
+
+  faculty: {
+    title: 'Faculty', singular: 'Faculty', icon: 'user-check',
+    columns: [
+      { key: 'employeeId', label: 'Emp ID' },
+      { key: 'name', label: 'Name' },
+      { key: 'department', label: 'Dept' },
+      { key: 'designation', label: 'Designation' },
+      { key: 'route', label: 'Route' },
+      { key: 'status', label: 'Status', type: 'status' },
+    ],
+    fields: [
+      { key: 'name', label: 'Name', required: true },
+      { key: 'employeeId', label: 'Employee ID' },
+      { key: 'department', label: 'Department' },
+      { key: 'designation', label: 'Designation' },
+      { key: 'mobile', label: 'Mobile' },
+      { key: 'email', label: 'Email', type: 'email' },
+      { key: 'route', label: 'Route' },
+      { key: 'stopName', label: 'Boarding Stop' },
+      { key: 'status', label: 'Status', type: 'select', options: STATUS.generic },
+    ],
+  },
+
+  'transport-fees': {
+    title: 'Transport Fees', singular: 'Fee Record', icon: 'wallet',
+    columns: [
+      { key: 'studentName', label: 'Student' },
+      { key: 'route', label: 'Route' },
+      { key: 'academicYear', label: 'Year' },
+      { key: 'amount', label: 'Amount', type: 'money' },
+      { key: 'paidAmount', label: 'Paid', type: 'money' },
+      { key: 'dueAmount', label: 'Due', type: 'money' },
+      { key: 'status', label: 'Status', type: 'status' },
+    ],
+    fields: [
+      { key: 'studentName', label: 'Student Name', required: true },
+      { key: 'route', label: 'Route' },
+      { key: 'academicYear', label: 'Academic Year' },
+      { key: 'amount', label: 'Total Amount', type: 'number' },
+      { key: 'paidAmount', label: 'Paid Amount', type: 'number' },
+      { key: 'dueAmount', label: 'Due Amount', type: 'number' },
+      { key: 'status', label: 'Status', type: 'select', options: STATUS.fee },
+      { key: 'paymentDate', label: 'Payment Date', type: 'date' },
+      { key: 'receiptNumber', label: 'Receipt Number' },
+    ],
+    filters: [{ key: 'status', label: 'Status', options: STATUS.fee }],
+  },
+
+  notifications: {
+    title: 'Notifications', singular: 'Notification', icon: 'bell',
+    columns: [
+      { key: 'severity', label: 'Severity', type: 'status' },
+      { key: 'title', label: 'Title' },
+      { key: 'message', label: 'Message' },
+      { key: 'type', label: 'Type' },
+      { key: 'date', label: 'When', type: 'datetime' },
+      { key: 'read', label: 'Read', type: 'bool' },
+    ],
+    fields: [
+      { key: 'title', label: 'Title', required: true },
+      { key: 'message', label: 'Message', type: 'textarea', full: true },
+      { key: 'type', label: 'Type', type: 'select', options: ['system', 'expiry', 'maintenance', 'route-change', 'vehicle-breakdown'] },
+      { key: 'severity', label: 'Severity', type: 'select', options: ['info', 'warning', 'critical'] },
+    ],
+    filters: [
+      { key: 'severity', label: 'Severity', options: ['info', 'warning', 'critical'] },
+      { key: 'type', label: 'Type', options: ['system', 'expiry', 'maintenance', 'route-change', 'vehicle-breakdown'] },
+    ],
+  },
+
+  users: {
+    title: 'Users', singular: 'User', icon: 'user-cog', adminOnly: true,
+    columns: [
+      { key: 'name', label: 'Name' },
+      { key: 'username', label: 'Username' },
+      { key: 'email', label: 'Email' },
+      { key: 'role', label: 'Role', type: 'badge' },
+      { key: 'provider', label: 'Provider' },
+      { key: 'active', label: 'Active', type: 'bool' },
+    ],
+    fields: [
+      { key: 'name', label: 'Name', required: true },
+      { key: 'username', label: 'Username' },
+      { key: 'email', label: 'Email', type: 'email' },
+      { key: 'password', label: 'Password (blank = keep)', type: 'password' },
+      { key: 'role', label: 'Role', type: 'select', options: ['Super Admin', 'Transport Manager', 'Faculty', 'Driver', 'Student'] },
+      { key: 'active', label: 'Active', type: 'select', options: ['true', 'false'] },
+    ],
+    filters: [{ key: 'role', label: 'Role', options: ['Super Admin', 'Transport Manager', 'Faculty', 'Driver', 'Student'] }],
+  },
+
+  roles: {
+    title: 'Roles', singular: 'Role', icon: 'shield', adminOnly: true,
+    columns: [
+      { key: 'name', label: 'Role' },
+      { key: 'description', label: 'Description' },
+    ],
+    fields: [
+      { key: 'name', label: 'Name', required: true },
+      { key: 'description', label: 'Description', type: 'textarea', full: true },
+    ],
+  },
+
+  settings: {
+    title: 'Settings', singular: 'Setting', icon: 'settings', adminOnly: true,
+    columns: [
+      { key: 'label', label: 'Setting' },
+      { key: 'key', label: 'Key' },
+      { key: 'value', label: 'Value' },
+      { key: 'group', label: 'Group' },
+    ],
+    fields: [
+      { key: 'label', label: 'Label' },
+      { key: 'key', label: 'Key', required: true },
+      { key: 'value', label: 'Value' },
+      { key: 'group', label: 'Group' },
+      { key: 'description', label: 'Description', full: true },
+    ],
+  },
+
+  'audit-logs': {
+    title: 'Audit Logs', singular: 'Audit Log', icon: 'history', adminOnly: true, readOnly: true,
+    columns: [
+      { key: 'at', label: 'Time', type: 'datetime' },
+      { key: 'actorEmail', label: 'Actor' },
+      { key: 'actorRole', label: 'Role' },
+      { key: 'action', label: 'Action', type: 'badge' },
+      { key: 'entity', label: 'Entity' },
+      { key: 'entityId', label: 'Record' },
+    ],
+  },
+
+  // ---- QR attendance & fleet module (generic CRUD resources) ----
+  employees: {
+    title: 'Employees', singular: 'Employee', icon: 'contact',
+    columns: [
+      { key: 'employeeId', label: 'Emp ID' },
+      { key: 'name', label: 'Name' },
+      { key: 'department', label: 'Department' },
+      { key: 'designation', label: 'Designation' },
+      { key: 'shift', label: 'Shift' },
+      { key: 'mobile', label: 'Mobile' },
+      { key: 'status', label: 'Status', type: 'status' },
+    ],
+    fields: [
+      { key: 'employeeId', label: 'Employee ID', required: true },
+      { key: 'name', label: 'Full Name', required: true },
+      { key: 'department', label: 'Department' },
+      { key: 'designation', label: 'Designation' },
+      { key: 'shift', label: 'Shift', type: 'select', options: ['Morning 9am', 'General', 'Evening 6pm', 'Night'] },
+      { key: 'email', label: 'Email', type: 'email' },
+      { key: 'mobile', label: 'Mobile' },
+      { key: 'homeStop', label: 'Home Stop' },
+      { key: 'photoUrl', label: 'Photo URL' },
+      { key: 'status', label: 'Status', type: 'select', options: ['active', 'suspended', 'terminated', 'inactive'] },
+    ],
+    filters: [
+      { key: 'status', label: 'Status', options: ['active', 'suspended', 'terminated', 'inactive'] },
+    ],
+  },
+
+  'route-stops': {
+    title: 'Route Stops', singular: 'Route Stop', icon: 'map-pin',
+    columns: [
+      { key: 'routeCode', label: 'Route' },
+      { key: 'stopSequence', label: '#', type: 'number' },
+      { key: 'stopName', label: 'Stop Name' },
+      { key: 'lat', label: 'Latitude', type: 'number' },
+      { key: 'lng', label: 'Longitude', type: 'number' },
+      { key: 'geofenceRadiusM', label: 'Geofence (m)', type: 'number' },
+      { key: 'isActive', label: 'Active', type: 'bool' },
+    ],
+    fields: [
+      { key: 'routeCode', label: 'Route Code', required: true },
+      { key: 'routeNumber', label: 'Route Number' },
+      { key: 'stopSequence', label: 'Stop Sequence', type: 'number' },
+      { key: 'stopName', label: 'Stop Name', required: true },
+      { key: 'lat', label: 'Latitude', type: 'number' },
+      { key: 'lng', label: 'Longitude', type: 'number' },
+      { key: 'expectedOffsetMin', label: 'Expected Offset (min)', type: 'number' },
+      { key: 'geofenceRadiusM', label: 'Geofence Radius (m)', type: 'number' },
+      { key: 'isActive', label: 'Active', type: 'select', options: ['true', 'false'] },
+    ],
+    filters: [
+      { key: 'isActive', label: 'Active', options: ['true', 'false'] },
+    ],
+  },
+
+  'route-assignments': {
+    title: 'Rider Assignments', singular: 'Assignment', icon: 'user-plus',
+    columns: [
+      { key: 'employeeId', label: 'Emp ID' },
+      { key: 'employeeName', label: 'Employee' },
+      { key: 'routeCode', label: 'Route' },
+      { key: 'direction', label: 'Direction', type: 'badge' },
+      { key: 'boardStopName', label: 'Board Stop' },
+      { key: 'alightStopName', label: 'Alight Stop' },
+      { key: 'isActive', label: 'Active', type: 'bool' },
+    ],
+    fields: [
+      { key: 'employeeId', label: 'Employee ID', required: true },
+      { key: 'employeeName', label: 'Employee Name' },
+      { key: 'routeCode', label: 'Route Code', required: true },
+      { key: 'routeNumber', label: 'Route Number' },
+      { key: 'direction', label: 'Direction', type: 'select', options: ['inbound', 'outbound'] },
+      { key: 'boardStopCode', label: 'Board Stop Code' },
+      { key: 'boardStopName', label: 'Board Stop Name' },
+      { key: 'alightStopCode', label: 'Alight Stop Code' },
+      { key: 'alightStopName', label: 'Alight Stop Name' },
+      { key: 'effectiveFrom', label: 'Effective From', type: 'date' },
+      { key: 'effectiveTo', label: 'Effective To', type: 'date' },
+      { key: 'isActive', label: 'Active', type: 'select', options: ['true', 'false'] },
+    ],
+    filters: [
+      { key: 'direction', label: 'Direction', options: ['inbound', 'outbound'] },
+      { key: 'isActive', label: 'Active', options: ['true', 'false'] },
+    ],
+  },
+
+  'scan-events': {
+    title: 'Attendance Log', singular: 'Scan Event', icon: 'clipboard-list', readOnly: true,
+    columns: [
+      { key: 'scannedAt', label: 'Scanned At', type: 'datetime' },
+      { key: 'employeeId', label: 'Emp ID' },
+      { key: 'employeeName', label: 'Employee' },
+      { key: 'routeCode', label: 'Route' },
+      { key: 'stopName', label: 'Stop' },
+      { key: 'eventType', label: 'Type', type: 'badge' },
+      { key: 'isValid', label: 'Valid', type: 'bool' },
+      { key: 'offlineBatch', label: 'Offline', type: 'bool' },
+    ],
+    fields: [
+      { key: 'eventId', label: 'Event ID' },
+      { key: 'employeeId', label: 'Employee ID' },
+      { key: 'employeeName', label: 'Employee Name' },
+      { key: 'department', label: 'Department' },
+      { key: 'routeCode', label: 'Route Code' },
+      { key: 'routeNumber', label: 'Route Number' },
+      { key: 'stopName', label: 'Stop Name' },
+      { key: 'deviceCode', label: 'Device' },
+      { key: 'eventType', label: 'Event Type' },
+      { key: 'scannedAt', label: 'Scanned At', type: 'date' },
+      { key: 'isValid', label: 'Valid', type: 'text' },
+      { key: 'invalidReason', label: 'Invalid Reason' },
+      { key: 'distanceM', label: 'Geofence Distance (m)', type: 'number' },
+    ],
+    filters: [
+      { key: 'eventType', label: 'Type', options: ['board', 'alight', 'manual_override'] },
+      { key: 'isValid', label: 'Valid', options: ['true', 'false'] },
+    ],
+  },
+};

@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Environment (never commit real secrets)
+.env
+
+# Local MongoDB data files + logs
+data/mongodb/
+
+# Uploaded files (keep the folder structure, ignore contents)
+uploads/*
+!uploads/.gitkeep
+!uploads/documents/
+!uploads/photos/
+uploads/documents/*
+!uploads/documents/.gitkeep
+uploads/photos/*
+!uploads/photos/.gitkeep
+
+# Logs
+*.log
+logs/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

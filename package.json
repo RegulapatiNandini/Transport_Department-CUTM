@@ -1,0 +1,42 @@
+{
+  "name": "erp-transport-management",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Production-quality Transport Management System for Centurion University ERP. 100% local (Node + Express + MongoDB).",
+  "author": "CUTM Transport ERP",
+  "license": "UNLICENSED",
+  "main": "backend/server.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "nodemon backend/server.js",
+    "seed": "node seed.js",
+    "seed:fresh": "node seed.js --fresh",
+    "seed:downloads": "node seed.js --fresh",
+    "seed:custom": "node seed.js --fresh --source=%SEED_SOURCE_DIR%",
+    "seed:transport": "node scripts/seed-transport.js",
+    "mongo": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/start-mongodb.ps1"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.6",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "google-auth-library": "^9.11.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.5.1",
+    "multer": "^2.2.0",
+    "mysql2": "^3.23.1",
+    "pdfkit": "^0.15.0",
+    "qrcode": "^1.5.4",
+    "sequelize": "^6.37.8",
+    "socket.io": "^4.7.5",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.4"
+  }
+}
